@@ -4,6 +4,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      chromatic-cypress-version:
+        description: 'Version of "@chromatic-com/cypress" to install (npm version/tag or pkg.pr.new URL). Leave empty to use package.json.'
+        required: false
+        default: ''
 
 jobs:
   tests:
@@ -22,6 +27,18 @@ jobs:
 
       - name: Install dependencies
         run: pnpm i
+
+      - name: Install @chromatic-com/cypress@${{ inputs.chromatic-cypress-version }}
+        if: ${{ inputs.chromatic-cypress-version != '' }}
+        env:
+          VERSION: ${{ inputs.chromatic-cypress-version }}
+        run: |
+          if [[ "$VERSION" == *"://"* ]]; then
+            pnpm add -D "$VERSION"
+          else
+            pnpm add -D "@chromatic-com/cypress@$VERSION"
+          fi
+          pnpm ls @chromatic-com/cypress
 
       - name: Run tests
         run: pnpm run test
