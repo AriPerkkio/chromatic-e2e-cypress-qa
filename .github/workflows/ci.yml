@@ -52,3 +52,5 @@ jobs:
           cypress: true
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           exitZeroOnChanges: true
+          # Re-running on the same commit with a different package version must not be skipped as a rebuild
+          forceRebuild: ${{ inputs.chromatic-cypress-version != '' }}
